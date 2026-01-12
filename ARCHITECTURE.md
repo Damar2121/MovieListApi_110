@@ -68,6 +68,30 @@ graph TB
 
 ## 🎯 3-Tier Architecture Detail
 
+Berikut adalah visualisasi pembagian layer dalam arsitektur 3-Tier:
+
+```mermaid
+graph TD
+    subgraph Tier1["Tier 1: Presentation Layer"]
+        style Tier1 fill:#e0e7ff,stroke:#4338ca,stroke-width:2px
+        Frontend["🖥️ React.js Frontend"]
+    end
+    
+    subgraph Tier2["Tier 2: Business Logic Layer"]
+        style Tier2 fill:#dcfce7,stroke:#15803d,stroke-width:2px
+        Backend["⚙️ Express.js Server"]
+    end
+    
+    subgraph Tier3["Tier 3: Data Access Layer"]
+        style Tier3 fill:#ffedd5,stroke:#c2410c,stroke-width:2px
+        Database[("🗄️ MySQL Database")]
+    end
+
+    Frontend <==>|"REST API / JSON"| Backend
+    Backend <==>|"SQL Query"| Database
+```
+
+
 ### 1. Presentation Layer (Frontend)
 *   **Tech Stack**: React 18, Vite, Vanilla CSS (Glassmorphism).
 *   **Fitur Utama**:
