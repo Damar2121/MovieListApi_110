@@ -74,6 +74,26 @@ const AdminController = {
                 message: 'Terjadi kesalahan saat mengambil usage data'
             });
         }
+    },
+
+    // Revoke API key user
+    async revokeApiKey(req, res) {
+        try {
+            const { apiKeyId } = req.params;
+
+            await ApiKey.deactivate(apiKeyId);
+
+            res.json({
+                success: true,
+                message: 'API key berhasil dinonaktifkan'
+            });
+        } catch (error) {
+            console.error('Error revoking API key:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Terjadi kesalahan saat revoke API key'
+            });
+        }
     }
 };
 

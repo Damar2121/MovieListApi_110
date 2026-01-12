@@ -122,18 +122,34 @@ const AuthController = {
         try {
             const userId = req.user.id; // Dari middleware verifyToken
 
-            // Generate UUID untuk API key
-            const apiKey = uuidv4();
+            // Cek limit API Key (Max 3)
+            const activeKeysCount = await ApiKey.countActiveKeys(userId);
+            if (activeKeysCount >= 3) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Batas maksimum tercapai. Anda hanya boleh memiliki 3 API Key aktif.'
+                });
+            }
 
-            // Save ke database
-            const apiKeyId = await ApiKey.create(userId, apiKey);
+            // Generate UUID untuk secret part
+            const secret = uuidv4();
+
+            // Hash the secret
+            const hashedKey = await bcrypt.hash(secret, 10);
+
+            // Save hash ke database
+            // Note: api_key column now stores the hash
+            const apiKeyId = await ApiKey.create(userId, hashedKey);
+
+            // Combine ID and Secret to form the client-facing key
+            const fullApiKey = `${apiKeyId}.${secret}`;
 
             res.status(201).json({
                 success: true,
                 message: 'API key berhasil dibuat',
                 data: {
                     id: apiKeyId,
-                    api_key: apiKey,
+                    api_key: fullApiKey, // Only shown once!
                     status: 'active',
                     daily_limit: 50
                 }
@@ -163,6 +179,37 @@ const AuthController = {
             res.status(500).json({
                 success: false,
                 message: 'Terjadi kesalahan saat mengambil API keys'
+            });
+        }
+    },
+
+    // Revoke API key milik sendiri
+    async revokeMyKey(req, res) {
+        try {
+            const userId = req.user.id;
+            const { apiKeyId } = req.params;
+
+            // Pastikan key milik user ini
+            const keyData = await ApiKey.findById(apiKeyId);
+            if (!keyData || keyData.user_id !== userId) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'API Key tidak ditemukan atau bukan milik Anda'
+                });
+            }
+
+            // Deactivate
+            await ApiKey.deactivate(apiKeyId);
+
+            res.json({
+                success: true,
+                message: 'API key berhasil dinonaktifkan'
+            });
+        } catch (error) {
+            console.error('Error revoking my API key:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Terjadi kesalahan saat revoke API key'
             });
         }
     }

@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS api_keys (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
-    api_key VARCHAR(36) NOT NULL UNIQUE, -- UUID format
+    api_key VARCHAR(255) NOT NULL UNIQUE, -- Hashed format
     status ENUM('active', 'inactive') DEFAULT 'active',
     daily_limit INT DEFAULT 50,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

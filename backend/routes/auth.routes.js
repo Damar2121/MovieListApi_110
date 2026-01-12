@@ -11,5 +11,6 @@ router.post('/login', AuthController.login);
 // Protected routes (memerlukan JWT token)
 router.post('/generate-key', verifyToken, AuthController.generateApiKey);
 router.get('/my-keys', verifyToken, AuthController.getMyApiKeys);
+router.delete('/keys/:apiKeyId', verifyToken, AuthController.revokeMyKey);
 
 module.exports = router;

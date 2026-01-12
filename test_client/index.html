@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MovieList API Tester</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>API Playground</h1>
+            <p class="subtitle">Test endpoints securely with your API Key</p>
+        </header>
+
+        <main>
+            <div class="input-group">
+                <div class="field">
+                    <label for="apiKey">Your API Key</label>
+                    <input type="password" id="apiKey" placeholder="Enter your x-api-key here..." autocomplete="off">
+                </div>
+
+                <div class="field">
+                    <label for="endpoint">Endpoint URL</label>
+                    <input type="text" id="endpoint" value="http://localhost:5000/api/titles"
+                        placeholder="http://localhost:5000/api/titles">
+                </div>
+            </div>
+
+            <div class="input-group" style="grid-template-columns: 1fr 1fr;">
+                <div class="field">
+                    <label for="searchTitle">Search Title (Optional)</label>
+                    <input type="text" id="searchTitle" placeholder="e.g. Star Wars">
+                </div>
+                <div class="field">
+                    <label for="searchYear">Search Year (Optional)</label>
+                    <input type="number" id="searchYear" placeholder="e.g. 1977">
+                </div>
+            </div>
+
+            <button id="fetchBtn">Send Request</button>
+
+            <div class="result-area">
+                <div class="status-bar">
+                    <span class="label">Response</span>
+                    <span id="statusBadge" class="status-badge">Status: 200 OK</span>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="visual">Visual View</button>
+                    <button class="tab-btn" data-tab="json">Raw JSON</button>
+                </div>
+
+                <div id="visualTab" class="tab-content active">
+                    <div id="usageInfo"></div>
+                    <div id="moviesGrid" class="movies-grid">
+                        <div class="no-results">Execute a request to see results</div>
+                    </div>
+                </div>
+
+                <div id="jsonTab" class="tab-content">
+                    <pre id="output">// Response data will appear here...</pre>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const fetchBtn = document.getElementById('fetchBtn');
+        const apiKeyInput = document.getElementById('apiKey');
+        const endpointInput = document.getElementById('endpoint');
+        const searchTitleInput = document.getElementById('searchTitle');
+        const searchYearInput = document.getElementById('searchYear');
+        const output = document.getElementById('output');
+        const statusBadge = document.getElementById('statusBadge');
+        const moviesGrid = document.getElementById('moviesGrid');
+        const usageInfoDiv = document.getElementById('usageInfo');
+
+        // Tab switching logic
+        const tabs = document.querySelectorAll('.tab-btn');
+        const contents = document.querySelectorAll('.tab-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class
+                tabs.forEach(t => t.classList.remove('active'));
+                contents.forEach(c => c.classList.remove('active'));
+
+                // Add active class
+                tab.classList.add('active');
+                if (tab.dataset.tab === 'visual') {
+                    document.getElementById('visualTab').classList.add('active');
+                } else {
+                    document.getElementById('jsonTab').classList.add('active');
+                }
+            });
+        });
+
+        fetchBtn.addEventListener('click', async () => {
+            const apiKey = apiKeyInput.value.trim();
+            let url = endpointInput.value.trim();
+            const title = searchTitleInput.value.trim();
+            const year = searchYearInput.value.trim();
+
+            if (!apiKey) {
+                alert('Please enter an API Key');
+                return;
+            }
+
+            // Construct URL with Query Params
+            const params = new URLSearchParams();
+            if (title) params.append('title', title);
+            if (year) params.append('year', year);
+
+            if (params.toString()) {
+                // Check if url already has params
+                url += (url.includes('?') ? '&' : '?') + params.toString();
+            }
+
+            // UI Loading State
+            fetchBtn.textContent = 'Fetching...';
+            fetchBtn.disabled = true;
+            statusBadge.style.display = 'none';
+            moviesGrid.innerHTML = '<div class="no-results">Loading data...</div>';
+            output.textContent = 'Loading...';
+
+            try {
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'x-api-key': apiKey,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                // Format JSON
+                output.textContent = JSON.stringify(data, null, 2);
+
+                // Update Status Badge
+                statusBadge.textContent = `Status: ${response.status} ${response.statusText}`;
+                statusBadge.className = 'status-badge ' + (response.ok ? 'success' : 'error');
+                statusBadge.style.display = 'inline-block';
+
+                // Render Visual Cards
+                if (data.data && Array.isArray(data.data)) {
+                    if (data.data.length > 0) {
+                        moviesGrid.innerHTML = data.data.map(movie => `
+                            <div class="movie-card">
+                                <div class="movie-poster">
+                                    <img src="${movie.poster_url ? movie.poster_url.replace(/._V1_.*\.jpg$/i, '._V1_.jpg') : ''}" 
+                                         alt="${movie.title}" 
+                                         referrerpolicy="no-referrer"
+                                         onerror="if(this.src != '${movie.poster_url}'){this.src='${movie.poster_url}'}else{this.onerror=null;this.src='https://via.placeholder.com/300x450?text=No+Poster'}">
+                                    <div class="movie-badge">${movie.imdb_rating} ★</div>
+                                </div>
+                                <div class="movie-content">
+                                    <h3 class="movie-title" title="${movie.title}">${movie.title}</h3>
+                                    <div class="movie-meta">
+                                        <span>${movie.released_year}</span> • <span>${movie.runtime}</span>
+                                    </div>
+                                    <div class="movie-genre">${movie.genre ? movie.genre.split(',')[0] : 'N/A'}</div>
+                                    <p class="movie-desc">${movie.overview ? movie.overview.substring(0, 100) + '...' : 'No description available.'}</p>
+                                </div>
+                            </div>
+                        `).join('');
+                    } else {
+                        moviesGrid.innerHTML = '<div class="no-results">No movies found</div>';
+                    }
+                } else {
+                    moviesGrid.innerHTML = '<div class="no-results">Response does not contain a movie list</div>';
+                }
+
+                // Render Usage Info
+                if (data.usage) {
+                    usageInfoDiv.innerHTML = `
+                        <div class="usage-info">
+                            <span>Requests Today: <strong>${data.usage.used} / ${data.usage.limit}</strong></span>
+                            <span>Remaining: <strong>${data.usage.remaining}</strong></span>
+                        </div>
+                    `;
+                } else {
+                    usageInfoDiv.innerHTML = '';
+                }
+
+            } catch (error) {
+                output.textContent = `Error: ${error.message}`;
+                moviesGrid.innerHTML = `<div class="no-results" style="color: var(--error)">Error: ${error.message}</div>`;
+                statusBadge.textContent = 'Network Error';
+                statusBadge.className = 'status-badge error';
+                statusBadge.style.display = 'inline-block';
+            } finally {
+                // Reset UI
+                fetchBtn.textContent = 'Send Request';
+                fetchBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -30,6 +30,21 @@ const AdminDashboard = () => {
         }
     };
 
+    const handleRevokeKey = async (keyId) => {
+        if (!window.confirm('Yakin ingin menonaktifkan API Key ini? User tidak akan bisa menggunakannya lagi.')) {
+            return;
+        }
+
+        try {
+            await apiService.revokeApiKey(keyId);
+            alert('API Key berhasil dinonaktifkan');
+            loadData(); // Reload data
+        } catch (error) {
+            console.error('Error revoking key:', error);
+            alert('Gagal revoke key: ' + (error.response?.data?.message || 'Error'));
+        }
+    };
+
     if (loading) {
         return (
             <div>
@@ -109,11 +124,22 @@ const AdminDashboard = () => {
                                                         <summary>{user.api_keys.length} key(s)</summary>
                                                         <ul className="api-keys-list">
                                                             {user.api_keys.map(key => (
-                                                                <li key={key.id}>
-                                                                    <code>{key.api_key}</code>
-                                                                    <span className={`status-badge ${key.status}`}>
-                                                                        {key.status}
-                                                                    </span>
+                                                                <li key={key.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                                                                    <div>
+                                                                        <code style={{ marginRight: '1rem' }}>{key.api_key}</code>
+                                                                        <span className={`status-badge ${key.status}`}>
+                                                                            {key.status}
+                                                                        </span>
+                                                                    </div>
+                                                                    {key.status === 'active' && (
+                                                                        <button
+                                                                            onClick={() => handleRevokeKey(key.id)}
+                                                                            className="btn-danger-sm"
+                                                                            style={{ padding: '0.25rem 0.5rem', fontSize: '0.8rem', marginLeft: '1rem', background: '#ef4444', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+                                                                        >
+                                                                            Revoke
+                                                                        </button>
+                                                                    )}
                                                                 </li>
                                                             ))}
                                                         </ul>

@@ -2,12 +2,12 @@
 const db = require('../config/database');
 
 const ApiKey = {
-    // Buat API key baru
-    async create(userId, apiKey) {
+    // Buat API key baru (simpan hash)
+    async create(userId, keyHash) {
         try {
             const [result] = await db.query(
                 'INSERT INTO api_keys (user_id, api_key, status, daily_limit) VALUES (?, ?, "active", 50)',
-                [userId, apiKey]
+                [userId, keyHash]
             );
             return result.insertId;
         } catch (error) {
@@ -15,15 +15,15 @@ const ApiKey = {
         }
     },
 
-    // Cari API key berdasarkan key string
-    async findByKey(apiKey) {
+    // Cari API key berdasarkan ID (untuk validasi hash)
+    async findById(id) {
         try {
             const [rows] = await db.query(
                 `SELECT ak.*, u.username, u.email, u.role 
                  FROM api_keys ak 
                  JOIN users u ON ak.user_id = u.id 
-                 WHERE ak.api_key = ? AND ak.status = "active"`,
-                [apiKey]
+                 WHERE ak.id = ? AND ak.status = "active"`,
+                [id]
             );
             return rows[0] || null;
         } catch (error) {
@@ -39,6 +39,19 @@ const ApiKey = {
                 [userId]
             );
             return rows;
+        } catch (error) {
+            throw error;
+        }
+    },
+
+    // Hitung jumlah API key aktif user
+    async countActiveKeys(userId) {
+        try {
+            const [rows] = await db.query(
+                'SELECT COUNT(*) as count FROM api_keys WHERE user_id = ? AND status = "active"',
+                [userId]
+            );
+            return rows[0].count;
         } catch (error) {
             throw error;
         }

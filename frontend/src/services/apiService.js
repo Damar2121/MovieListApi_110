@@ -47,6 +47,11 @@ const apiService = {
         return response.data;
     },
 
+    revokeMyApiKey: async (apiKeyId) => {
+        const response = await api.delete(`/auth/keys/${apiKeyId}`);
+        return response.data;
+    },
+
     // ===== MOVIE/TITLES ENDPOINTS =====
     searchMovies: async (params, apiKey) => {
         const response = await api.get('/titles', {
@@ -71,6 +76,11 @@ const apiService = {
 
     getUserApiUsage: async (apiKeyId) => {
         const response = await api.get(`/admin/usage/${apiKeyId}`);
+        return response.data;
+    },
+
+    revokeApiKey: async (apiKeyId) => {
+        const response = await api.delete(`/admin/keys/${apiKeyId}`);
         return response.data;
     }
 };
