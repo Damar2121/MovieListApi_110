@@ -30,12 +30,24 @@ const Titles = {
     },
 
     // Create new movie title
-    async create(itemId, title) {
+    async create(data) {
         try {
-            const [result] = await db.query(
-                'INSERT INTO titles (item_id, title) VALUES (?, ?)',
-                [itemId, title]
-            );
+            const sql = `INSERT INTO titles 
+                (title, released_year, certificate, runtime, genre, imdb_rating, overview, director, stars, poster_url) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+
+            const [result] = await db.query(sql, [
+                data.title,
+                data.released_year,
+                data.certificate,
+                data.runtime,
+                data.genre,
+                data.imdb_rating,
+                data.overview,
+                data.director,
+                data.stars,
+                data.poster_url
+            ]);
             return result.insertId;
         } catch (error) {
             throw error;

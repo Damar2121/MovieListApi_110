@@ -1,6 +1,7 @@
 // Middleware untuk validasi API Key dan rate limiting
 const ApiKey = require('../models/apiKey.model');
 const ApiUsage = require('../models/apiUsage.model');
+const bcrypt = require('bcryptjs');
 
 // Middleware untuk validasi API key
 const validateApiKey = async (req, res, next) => {
@@ -14,10 +15,31 @@ const validateApiKey = async (req, res, next) => {
     }
 
     try {
-        // Cek apakah API key valid dan active
-        const keyData = await ApiKey.findByKey(apiKey);
+        // Format API key baru: id.secret
+        const parts = apiKey.split('.');
 
-        if (!keyData) {
+        let keyData;
+        let isValid = false;
+
+        if (parts.length === 2) {
+            const [id, secret] = parts;
+            // Find by ID
+            keyData = await ApiKey.findById(id);
+
+            if (keyData) {
+                // Verify hash
+                isValid = await bcrypt.compare(secret, keyData.api_key);
+            }
+        }
+        // Fallback untuk key lama (plaintext UUID) - Optional, tapi kita akan wipe request lama
+        else {
+            // Jika masih support key lama, uncomment ini:
+            // keyData = await ApiKey.findByKey(apiKey);
+            // isValid = !!keyData;
+            isValid = false; // Force new secure keys
+        }
+
+        if (!isValid || !keyData) {
             return res.status(401).json({
                 success: false,
                 message: 'API key tidak valid atau sudah tidak aktif'
