@@ -4,64 +4,66 @@
 
 Sistem Movie List API menggunakan arsitektur **3-Tier** modern yang memisahkan Presentation Layer (Frontend), Business Logic Layer (Backend), dan Data Access Layer (Database). Sistem ini dirancang untuk skalabilitas, keamanan, dan pengalaman pengguna yang kaya (Rich UI).
 
-```mermaid
-graph TB
-    subgraph "Client Layer"
-        Browser["Web Browser (Chrome/Firefox)"]
-        Mobile["Mobile Device"]
-        To["Tools: Postman / Curl"]
-    end
+```plantuml
+@startuml
+top to bottom direction
 
-    subgraph "Presentation Layer (Frontend)"
-        React["React Application (Vite)"]
-        Router["React Router"]
-        
-        subgraph "Components"
-            MovieCard["Rich Movie Card (Glassmorphism)"]
-            Modal["Movie Detail Modal"]
-            Search["Search Bar"]
-        end
-    end
+package "Client Layer" {
+    agent Browser as "Web Browser (Chrome/Firefox)"
+    agent Mobile as "Mobile Device"
+    agent To as "Tools: Postman / Curl"
+}
 
-    subgraph "Business Logic Layer (Backend)"
-        Express["Node.js + Express Server"]
-        
-        subgraph "Security Middlewares"
-            CORS["CORS (IPv6/IPv4 Handling)"]
-            AuthMW["JWT Auth"]
-            APIKeyMW["API Key Validator (Hashed)"]
-            RateLimit["Rate Limiter"]
-        end
-        
-        subgraph "Controllers"
-            AuthCtrl["Auth Controller"]
-            TitlesCtrl["Titles Controller"]
-        end
-    end
-
-    subgraph "Data Access Layer"
-        MySQL[("MySQL Database")]
-        
-        subgraph "Tables"
-            Users["users table"]
-            Keys["api_keys table"]
-            Titles["titles table (Rich Data)"]
-        end
-    end
-
-    %% Flows
-    Browser --> React
-    React --> Express
-    To --> Express
-
-    Express --> CORS
-    CORS --> AuthMW
-    AuthMW --> APIKeyMW
-    APIKeyMW --> TitlesCtrl
+package "Presentation Layer (Frontend)" {
+    component React as "React Application (Vite)"
+    component Router as "React Router"
     
-    TitlesCtrl --> MySQL
-    Titles -->|"Rich Data: Poster, Genre, Rating"| TitlesCtrl
-    TitlesCtrl -->|"JSON Response"| React
+    package "Components" {
+        component MovieCard as "Rich Movie Card (Glassmorphism)"
+        component Modal as "Movie Detail Modal"
+        component Search as "Search Bar"
+    }
+}
+
+package "Business Logic Layer (Backend)" {
+    component Express as "Node.js + Express Server"
+    
+    package "Security Middlewares" {
+        component CORS as "CORS (IPv6/IPv4 Handling)"
+        component AuthMW as "JWT Auth"
+        component APIKeyMW as "API Key Validator (Hashed)"
+        component RateLimit as "Rate Limiter"
+    }
+    
+    package "Controllers" {
+        component AuthCtrl as "Auth Controller"
+        component TitlesCtrl as "Titles Controller"
+    }
+}
+
+package "Data Access Layer" {
+    database MySQL as "MySQL Database"
+    
+    package "Tables" {
+        entity Users as "users table"
+        entity Keys as "api_keys table"
+        entity Titles as "titles table (Rich Data)"
+    }
+}
+
+Browser --> React
+React --> Express
+To --> Express
+
+Express --> CORS
+CORS --> AuthMW
+AuthMW --> APIKeyMW
+APIKeyMW --> TitlesCtrl
+
+TitlesCtrl --> MySQL
+Titles --> TitlesCtrl : "Rich Data: Poster, Genre, Rating"
+TitlesCtrl --> React : "JSON Response"
+@enduml
 ```
 
 ---
@@ -70,25 +72,23 @@ graph TB
 
 Berikut adalah visualisasi pembagian layer dalam arsitektur 3-Tier:
 
-```mermaid
-graph TD
-    subgraph Tier1["Tier 1: Presentation Layer"]
-        style Tier1 fill:#e0e7ff,stroke:#4338ca,stroke-width:2px
-        Frontend["🖥️ React.js Frontend"]
-    end
-    
-    subgraph Tier2["Tier 2: Business Logic Layer"]
-        style Tier2 fill:#dcfce7,stroke:#15803d,stroke-width:2px
-        Backend["⚙️ Express.js Server"]
-    end
-    
-    subgraph Tier3["Tier 3: Data Access Layer"]
-        style Tier3 fill:#ffedd5,stroke:#c2410c,stroke-width:2px
-        Database[("🗄️ MySQL Database")]
-    end
+```plantuml
+@startuml
+package "Tier 1: Presentation Layer" #e0e7ff {
+    component Frontend as "🖥️ React.js Frontend"
+}
 
-    Frontend <==>|"REST API / JSON"| Backend
-    Backend <==>|"SQL Query"| Database
+package "Tier 2: Business Logic Layer" #dcfce7 {
+    component Backend as "⚙️ Express.js Server"
+}
+
+package "Tier 3: Data Access Layer" #ffedd5 {
+    database Database as "🗄️ MySQL Database"
+}
+
+Frontend <--> Backend : "REST API / JSON"
+Backend <--> Database : "SQL Query"
+@enduml
 ```
 
 
@@ -115,7 +115,7 @@ graph TD
 
 ---
 
-## � API Endpoints Documentation
+##  API Endpoints Documentation
 
 ### 1. Movie Data (`/api/titles`)
 
@@ -167,39 +167,43 @@ Endpoint ini mendukung pencarian fleksibel dengan data yang sangat lengkap.
 
 Struktur tabel `titles` yang telah diperbarui untuk mendukung data IMDB:
 
-```mermaid
-classDiagram
-    class titles {
-        int item_id PK
-        varchar title
-        varchar released_year
-        varchar certificate
-        varchar runtime
-        text genre
-        float imdb_rating
-        text overview
-        varchar director
-        text stars
-        text poster_url
-        varchar gross
-        timestamp created_at
-    }
+```plantuml
+@startuml
+entity titles {
+    * item_id : int <<PK>>
+    --
+    title : varchar
+    released_year : varchar
+    certificate : varchar
+    runtime : varchar
+    genre : text
+    imdb_rating : float
+    overview : text
+    director : varchar
+    stars : text
+    poster_url : text
+    gross : varchar
+    created_at : timestamp
+}
 
-    class users {
-        int id PK
-        varchar email
-        varchar password_hash
-        enum role
-    }
+entity users {
+    * id : int <<PK>>
+    --
+    email : varchar
+    password_hash : varchar
+    role : enum
+}
 
-    class api_keys {
-        int id PK
-        int user_id FK
-        varchar api_key_hash
-        int daily_limit
-    }
+entity api_keys {
+    * id : int <<PK>>
+    --
+    user_id : int <<FK>>
+    api_key_hash : varchar
+    daily_limit : int
+}
 
-    users "1" -- "many" api_keys : has
+users "1" -- "many" api_keys : has
+@enduml
 ```
 
 ---
