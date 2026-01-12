@@ -7,45 +7,45 @@ Sistem Movie List API menggunakan arsitektur **3-Tier** modern yang memisahkan P
 ```mermaid
 graph TB
     subgraph "Client Layer"
-        Browser[Web Browser (Chrome/Firefox)]
-        Mobile[Mobile Device]
-        To[Tools: Postman / Curl]
+        Browser["Web Browser (Chrome/Firefox)"]
+        Mobile["Mobile Device"]
+        To["Tools: Postman / Curl"]
     end
 
     subgraph "Presentation Layer (Frontend)"
-        React[React Application (Vite)]
-        Router[React Router]
+        React["React Application (Vite)"]
+        Router["React Router"]
         
         subgraph "Components"
-            MovieCard[Rich Movie Card (Glassmorphism)]
-            Modal[Movie Detail Modal]
-            Search[Search Bar]
+            MovieCard["Rich Movie Card (Glassmorphism)"]
+            Modal["Movie Detail Modal"]
+            Search["Search Bar"]
         end
     end
 
     subgraph "Business Logic Layer (Backend)"
-        Express[Node.js + Express Server]
+        Express["Node.js + Express Server"]
         
         subgraph "Security Middlewares"
-            CORS[CORS (IPv6/IPv4 Handling)]
-            AuthMW[JWT Auth]
-            APIKeyMW[API Key Validator (Hashed)]
-            RateLimit[Rate Limiter]
+            CORS["CORS (IPv6/IPv4 Handling)"]
+            AuthMW["JWT Auth"]
+            APIKeyMW["API Key Validator (Hashed)"]
+            RateLimit["Rate Limiter"]
         end
         
         subgraph "Controllers"
-            AuthCtrl[Auth Controller]
-            TitlesCtrl[Titles Controller]
+            AuthCtrl["Auth Controller"]
+            TitlesCtrl["Titles Controller"]
         end
     end
 
     subgraph "Data Access Layer"
-        MySQL[(MySQL Database)]
+        MySQL[("MySQL Database")]
         
         subgraph "Tables"
-            Users[users table]
-            Keys[api_keys table]
-            Titles[titles table (Rich Data)]
+            Users["users table"]
+            Keys["api_keys table"]
+            Titles["titles table (Rich Data)"]
         end
     end
 
@@ -60,8 +60,8 @@ graph TB
     APIKeyMW --> TitlesCtrl
     
     TitlesCtrl --> MySQL
-    Titles -->|Rich Data: Poster, Genre, Rating| TitlesCtrl
-    TitlesCtrl -->|JSON Response| React
+    Titles -->|"Rich Data: Poster, Genre, Rating"| TitlesCtrl
+    TitlesCtrl -->|"JSON Response"| React
 ```
 
 ---
